@@ -183,7 +183,7 @@ export function VaultPage({
           </h2>
           <p className="mt-1.5 max-w-md text-sm text-muted-foreground">
             {entries.length === 0
-              ? "Save your first login credential. Everything is encrypted with AES-256-GCM before syncing to MongoDB Atlas."
+              ? "Save your first login credential. Everything is encrypted with AES-256-GCM before syncing to the vault database."
               : "Try clearing your search filter or selecting a different category."}
           </p>
           <div className="mt-5 flex gap-3">

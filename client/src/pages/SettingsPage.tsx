@@ -258,8 +258,8 @@ export function SettingsPage() {
                         <dd className="font-semibold">Server-side Argon2id (isolated from vault key)</dd>
                       </div>
                       <div>
-                        <dt className="text-muted-foreground">Cloud Storage</dt>
-                        <dd className="font-semibold">MongoDB Atlas (ciphertext only)</dd>
+                        <dt className="text-muted-foreground">Vault Database</dt>
+                        <dd className="font-semibold">SQLite (ciphertext only)</dd>
                       </div>
                     </dl>
                   </div>

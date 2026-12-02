@@ -114,7 +114,7 @@ export function AuthFlow() {
               </h1>
               <p className="mt-3 text-[14.5px] leading-[1.55] text-[#cde3d5]">
                 Vaultify separates your account login from your vault encryption key. Your Master
-                Password derives an AES-256-GCM key locally via Argon2id — MongoDB Atlas stores
+                Password derives an AES-256-GCM key locally via Argon2id — the database stores
                 only ciphertext.
               </p>
             </div>

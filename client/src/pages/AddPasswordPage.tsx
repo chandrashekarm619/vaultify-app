@@ -86,7 +86,7 @@ export function AddPasswordPage({ onNavigate }: { onNavigate: (v: NavView) => vo
     <>
       <ViewHead
         title="Add Password"
-        sub="Encrypt a new credential locally with AES-256-GCM before syncing to MongoDB Atlas."
+        sub="Encrypt a new credential locally with AES-256-GCM before syncing to your encrypted vault."
         id="vf-h-add-password"
       />
 
@@ -297,7 +297,7 @@ export function AddPasswordPage({ onNavigate }: { onNavigate: (v: NavView) => vo
             </p>
             <ul className="mt-4 grid gap-2 text-xs text-[#b9d4c3]">
               <li>• Fresh 12-byte CSPRNG IV per save</li>
-              <li>• Zero plaintext stored on MongoDB Atlas</li>
+              <li>• Zero plaintext stored in the database</li>
               <li>• Decrypted only while your vault is unlocked</li>
             </ul>
           </div>

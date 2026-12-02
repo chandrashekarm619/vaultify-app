@@ -1,7 +1,8 @@
 import jwt from "jsonwebtoken";
 import User from "../models/User.js";
+import { getJwtSecret } from "../utils/generateToken.js";
 
-export async function protect(req, res, next) {
+export function protect(req, res, next) {
   try {
     let token = req.cookies?.vaultify_token;
 
@@ -13,13 +14,8 @@ export async function protect(req, res, next) {
       return res.status(401).json({ message: "Not authenticated. Please sign in." });
     }
 
-    const secret = process.env.JWT_SECRET;
-    if (!secret) {
-      return res.status(500).json({ message: "Server JWT configuration error." });
-    }
-
-    const decoded = jwt.verify(token, secret);
-    const user = await User.findById(decoded.sub);
+    const decoded = jwt.verify(token, getJwtSecret());
+    const user = User.findById(decoded.sub);
     if (!user) {
       return res.status(401).json({ message: "Session expired or user no longer exists." });
     }

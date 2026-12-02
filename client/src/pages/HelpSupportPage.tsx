@@ -5,7 +5,7 @@ import { MotionCard, SectionTitle, ViewHead } from "@/components/ui/MotionPrimit
 const FAQS = [
   {
     q: "How does Vaultify zero-knowledge encryption work?",
-    a: "When you unlock your vault, your browser derives a 256-bit AES-GCM key from your Master Password using Argon2id and a unique 16-byte random salt. All credentials (including website names, usernames, passwords, and notes) are encrypted locally before being sent to the Express API and stored in MongoDB Atlas.",
+    a: "When you unlock your vault, your browser derives a 256-bit AES-GCM key from your Master Password using Argon2id and a unique 16-byte random salt. All credentials (including website names, usernames, passwords, and notes) are encrypted locally before being sent to the Express API and stored as ciphertext in the SQLite vault database.",
   },
   {
     q: "Why are my Account Login Password and Master Password separate?",

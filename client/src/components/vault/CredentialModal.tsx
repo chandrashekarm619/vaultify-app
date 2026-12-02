@@ -279,7 +279,7 @@ export function DeleteConfirmModal({
             Delete &ldquo;{entry.websiteName}&rdquo;?
           </h2>
           <p className="text-sm text-muted-foreground leading-[1.5]">
-            This permanently removes the encrypted record from your cloud vault in MongoDB Atlas.
+            This permanently removes the encrypted record from your vault database.
           </p>
           <div className="flex justify-end gap-2.5 pt-1">
             <button

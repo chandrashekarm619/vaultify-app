@@ -1,34 +1,69 @@
-import mongoose from "mongoose";
+import crypto from "node:crypto";
+import { getDB } from "../config/db.js";
 
-/**
- * Zero-Knowledge Vault Item Schema
- * All credential fields (websiteName, websiteUrl, username, email, password, category, notes)
- * are serialized and encrypted client-side using AES-256-GCM before transmission.
- * MongoDB Atlas never stores plaintext credentials or decryption keys.
- */
-const vaultItemSchema = new mongoose.Schema(
-  {
-    userId: {
-      type: mongoose.Schema.Types.ObjectId,
-      ref: "User",
-      required: true,
-      index: true,
-    },
-    encryptedData: {
-      type: String,
-      required: [true, "Encrypted payload is required"],
-    },
-    iv: {
-      type: String,
-      required: [true, "Initialization vector (IV) is required"],
-    },
-    version: {
-      type: Number,
-      default: 1,
-    },
+function mapRow(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    userId: row.user_id,
+    encryptedData: row.encrypted_data,
+    iv: row.iv,
+    version: row.version,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+const VaultItem = {
+  findByUser(userId) {
+    const db = getDB();
+    const rows = db
+      .prepare("SELECT * FROM vault_items WHERE user_id = ? ORDER BY updated_at DESC")
+      .all(userId);
+    return rows.map(mapRow);
   },
-  { timestamps: true }
-);
 
-const VaultItem = mongoose.model("VaultItem", vaultItemSchema);
+  create({ userId, encryptedData, iv, version = 1 }) {
+    const db = getDB();
+    const id = crypto.randomUUID();
+    const now = new Date().toISOString();
+    db.prepare(
+      `INSERT INTO vault_items (id, user_id, encrypted_data, iv, version, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`
+    ).run(id, userId, encryptedData, iv, version, now, now);
+
+    const row = db.prepare("SELECT * FROM vault_items WHERE id = ?").get(id);
+    return mapRow(row);
+  },
+
+  updateByIdAndUser(id, userId, { encryptedData, iv, version = 1 }) {
+    const db = getDB();
+    const now = new Date().toISOString();
+    const info = db
+      .prepare(
+        `UPDATE vault_items
+         SET encrypted_data = ?, iv = ?, version = ?, updated_at = ?
+         WHERE id = ? AND user_id = ?`
+      )
+      .run(encryptedData, iv, version, now, id, userId);
+
+    if (info.changes === 0) return null;
+    const row = db.prepare("SELECT * FROM vault_items WHERE id = ?").get(id);
+    return mapRow(row);
+  },
+
+  deleteByIdAndUser(id, userId) {
+    const db = getDB();
+    const info = db
+      .prepare("DELETE FROM vault_items WHERE id = ? AND user_id = ?")
+      .run(id, userId);
+    return info.changes > 0;
+  },
+
+  deleteAllByUser(userId) {
+    const db = getDB();
+    db.prepare("DELETE FROM vault_items WHERE user_id = ?").run(userId);
+  },
+};
+
 export default VaultItem;

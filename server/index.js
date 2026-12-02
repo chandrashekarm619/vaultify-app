@@ -47,9 +47,9 @@ app.use("/api/vault", vaultRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
-async function start() {
+function start() {
   try {
-    await connectDB();
+    connectDB();
     app.listen(PORT, () => {
       console.log(`Vaultify API running on http://localhost:${PORT}`);
     });

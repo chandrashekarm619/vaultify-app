@@ -2,7 +2,7 @@ import VaultItem from "../models/VaultItem.js";
 
 function serializeItem(doc) {
   return {
-    id: String(doc._id),
+    id: doc.id,
     encryptedData: doc.encryptedData,
     iv: doc.iv,
     version: doc.version,
@@ -11,24 +11,24 @@ function serializeItem(doc) {
   };
 }
 
-export async function getVaultItems(req, res, next) {
+export function getVaultItems(req, res, next) {
   try {
-    const items = await VaultItem.find({ userId: req.user._id }).sort({ updatedAt: -1 });
+    const items = VaultItem.findByUser(req.user.id);
     res.json({ items: items.map(serializeItem) });
   } catch (err) {
     next(err);
   }
 }
 
-export async function createVaultItem(req, res, next) {
+export function createVaultItem(req, res, next) {
   try {
     const { encryptedData, iv, version } = req.body;
     if (!encryptedData || typeof encryptedData !== "string" || !iv || typeof iv !== "string") {
       return res.status(400).json({ message: "Valid encryptedData and iv strings are required." });
     }
 
-    const item = await VaultItem.create({
-      userId: req.user._id,
+    const item = VaultItem.create({
+      userId: req.user.id,
       encryptedData,
       iv,
       version: Number(version) || 1,
@@ -40,22 +40,18 @@ export async function createVaultItem(req, res, next) {
   }
 }
 
-export async function updateVaultItem(req, res, next) {
+export function updateVaultItem(req, res, next) {
   try {
     const { encryptedData, iv, version } = req.body;
     if (!encryptedData || typeof encryptedData !== "string" || !iv || typeof iv !== "string") {
       return res.status(400).json({ message: "Valid encryptedData and iv strings are required." });
     }
 
-    const item = await VaultItem.findOneAndUpdate(
-      { _id: req.params.id, userId: req.user._id },
-      {
-        encryptedData,
-        iv,
-        version: Number(version) || 1,
-      },
-      { new: true }
-    );
+    const item = VaultItem.updateByIdAndUser(req.params.id, req.user.id, {
+      encryptedData,
+      iv,
+      version: Number(version) || 1,
+    });
 
     if (!item) {
       return res.status(404).json({ message: "Vault entry not found." });
@@ -67,18 +63,14 @@ export async function updateVaultItem(req, res, next) {
   }
 }
 
-export async function deleteVaultItem(req, res, next) {
+export function deleteVaultItem(req, res, next) {
   try {
-    const deleted = await VaultItem.findOneAndDelete({
-      _id: req.params.id,
-      userId: req.user._id,
-    });
-
+    const deleted = VaultItem.deleteByIdAndUser(req.params.id, req.user.id);
     if (!deleted) {
       return res.status(404).json({ message: "Vault entry not found." });
     }
 
-    res.json({ message: "Credential deleted from cloud vault.", id: String(deleted._id) });
+    res.json({ message: "Credential deleted from vault.", id: req.params.id });
   } catch (err) {
     next(err);
   }

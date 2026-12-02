@@ -4,9 +4,11 @@ import VaultItem from "../models/VaultItem.js";
 import { hashAuthPassword, verifyAuthPassword } from "../utils/crypto.js";
 import { signAuthToken, setAuthCookie, clearAuthCookie } from "../utils/generateToken.js";
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
 function sanitizeUser(user) {
   return {
-    id: String(user._id),
+    id: user.id,
     name: user.name,
     email: user.email,
     masterKeyConfigured: user.masterKeyConfigured,
@@ -25,24 +27,26 @@ export async function register(req, res, next) {
     if (!name?.trim() || !email?.trim() || !loginPassword) {
       return res.status(400).json({ message: "Name, email, and login password are required." });
     }
+    if (!EMAIL_RE.test(email.trim())) {
+      return res.status(400).json({ message: "Please enter a valid email address." });
+    }
     if (loginPassword.length < 8) {
       return res.status(400).json({ message: "Login password must be at least 8 characters." });
     }
 
-    const normalizedEmail = email.trim().toLowerCase();
-    const existing = await User.findOne({ email: normalizedEmail });
+    const existing = User.findByEmail(email);
     if (existing) {
       return res.status(409).json({ message: "An account with this email already exists." });
     }
 
     const authPasswordHash = await hashAuthPassword(loginPassword);
-    const user = await User.create({
+    const user = User.create({
       name: name.trim(),
-      email: normalizedEmail,
+      email,
       authPasswordHash,
     });
 
-    const token = signAuthToken(user._id);
+    const token = signAuthToken(user.id);
     setAuthCookie(res, token);
 
     res.status(201).json({
@@ -61,7 +65,7 @@ export async function login(req, res, next) {
       return res.status(400).json({ message: "Email and login password are required." });
     }
 
-    const user = await User.findOne({ email: email.trim().toLowerCase() }).select("+authPasswordHash");
+    const user = User.findByEmail(email);
     if (!user) {
       return res.status(401).json({ message: "Invalid email or login password." });
     }
@@ -71,7 +75,7 @@ export async function login(req, res, next) {
       return res.status(401).json({ message: "Invalid email or login password." });
     }
 
-    const token = signAuthToken(user._id);
+    const token = signAuthToken(user.id);
     setAuthCookie(res, token);
 
     res.json({
@@ -91,7 +95,7 @@ export function getMe(req, res) {
   res.json({ user: sanitizeUser(req.user) });
 }
 
-export async function setupMasterKey(req, res, next) {
+export function setupMasterKey(req, res, next) {
   try {
     const { kdfSalt, kdfParams, encryptedCanary, canaryIv } = req.body;
     if (!kdfSalt || !encryptedCanary || !canaryIv) {
@@ -106,21 +110,21 @@ export async function setupMasterKey(req, res, next) {
       });
     }
 
-    req.user.kdfSalt = kdfSalt;
-    req.user.kdfParams = {
-      algorithm: "argon2id",
-      memorySize: Number(kdfParams?.memorySize) || 65536,
-      iterations: Number(kdfParams?.iterations) || 3,
-      parallelism: Number(kdfParams?.parallelism) || 1,
-      hashLength: Number(kdfParams?.hashLength) || 32,
-    };
-    req.user.encryptedCanary = encryptedCanary;
-    req.user.canaryIv = canaryIv;
-    req.user.masterKeyConfigured = true;
-    await req.user.save();
+    const updated = User.setupMasterKey(req.user.id, {
+      kdfSalt,
+      kdfParams: {
+        algorithm: "argon2id",
+        memorySize: Number(kdfParams?.memorySize) || 65536,
+        iterations: Number(kdfParams?.iterations) || 3,
+        parallelism: Number(kdfParams?.parallelism) || 1,
+        hashLength: Number(kdfParams?.hashLength) || 32,
+      },
+      encryptedCanary,
+      canaryIv,
+    });
 
     res.json({
-      user: sanitizeUser(req.user),
+      user: sanitizeUser(updated),
       message: "Master password initialized. Your zero-knowledge vault is ready.",
     });
   } catch (err) {
@@ -128,35 +132,37 @@ export async function setupMasterKey(req, res, next) {
   }
 }
 
-export async function updateProfile(req, res, next) {
+export function updateProfile(req, res, next) {
   try {
     const { name, preferences } = req.body;
-    if (typeof name === "string" && name.trim()) {
-      req.user.name = name.trim().slice(0, 60);
-    }
-    if (preferences && typeof preferences === "object") {
-      if (preferences.theme === "light" || preferences.theme === "dark") {
-        req.user.preferences.theme = preferences.theme;
-      }
-      if (typeof preferences.accent === "string" && /^#[0-9a-fA-F]{6}$/.test(preferences.accent)) {
-        req.user.preferences.accent = preferences.accent;
-      }
-      if (typeof preferences.autoLockMinutes === "number") {
-        const mins = Math.min(120, Math.max(1, Math.round(preferences.autoLockMinutes)));
-        req.user.preferences.autoLockMinutes = mins;
-      }
-    }
-    await req.user.save();
-    res.json({ user: sanitizeUser(req.user) });
+    const cleanName =
+      typeof name === "string" && name.trim() ? name.trim().slice(0, 60) : undefined;
+    const theme =
+      preferences?.theme === "light" || preferences?.theme === "dark"
+        ? preferences.theme
+        : undefined;
+    const accent =
+      typeof preferences?.accent === "string" && /^#[0-9a-fA-F]{6}$/.test(preferences.accent)
+        ? preferences.accent
+        : undefined;
+    const autoLockMinutes =
+      typeof preferences?.autoLockMinutes === "number"
+        ? Math.min(120, Math.max(1, Math.round(preferences.autoLockMinutes)))
+        : undefined;
+
+    const updated = User.updateProfile(req.user.id, {
+      name: cleanName,
+      theme,
+      accent,
+      autoLockMinutes,
+    });
+
+    res.json({ user: sanitizeUser(updated) });
   } catch (err) {
     next(err);
   }
 }
 
-/**
- * Resets ONLY the server-side account login password.
- * Explicitly does NOT recover or modify the Master Password or encrypted vault.
- */
 export async function requestLoginReset(req, res, next) {
   try {
     const { email } = req.body;
@@ -164,9 +170,8 @@ export async function requestLoginReset(req, res, next) {
       return res.status(400).json({ message: "Please enter your account email address." });
     }
 
-    const user = await User.findOne({ email: email.trim().toLowerCase() });
+    const user = User.findByEmail(email);
     if (!user) {
-      // Do not reveal account existence
       return res.json({
         message:
           "If an account exists for that email, a login-password reset code has been generated. Note: Your Master Password cannot be reset via email due to zero-knowledge encryption.",
@@ -174,9 +179,9 @@ export async function requestLoginReset(req, res, next) {
     }
 
     const code = String(crypto.randomInt(100000, 999999));
-    user.loginResetCodeHash = await hashAuthPassword(code);
-    user.loginResetExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
-    await user.save();
+    const codeHash = await hashAuthPassword(code);
+    const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+    User.setLoginResetCode(user.id, codeHash, expiresAt);
 
     if (process.env.NODE_ENV !== "production") {
       console.log(`[Vaultify Dev] Account login reset code for ${user.email}: ${code}`);
@@ -202,13 +207,11 @@ export async function confirmLoginReset(req, res, next) {
       return res.status(400).json({ message: "New login password must be at least 8 characters." });
     }
 
-    const user = await User.findOne({ email: email.trim().toLowerCase() }).select(
-      "+loginResetCodeHash +loginResetExpiresAt"
-    );
+    const user = User.findByEmail(email);
     if (!user || !user.loginResetCodeHash || !user.loginResetExpiresAt) {
       return res.status(400).json({ message: "Invalid or expired reset code." });
     }
-    if (user.loginResetExpiresAt.getTime() < Date.now()) {
+    if (new Date(user.loginResetExpiresAt).getTime() < Date.now()) {
       return res.status(400).json({ message: "Reset code has expired. Please request a new one." });
     }
 
@@ -217,10 +220,8 @@ export async function confirmLoginReset(req, res, next) {
       return res.status(400).json({ message: "Invalid reset code." });
     }
 
-    user.authPasswordHash = await hashAuthPassword(newLoginPassword);
-    user.loginResetCodeHash = null;
-    user.loginResetExpiresAt = null;
-    await user.save();
+    const newHash = await hashAuthPassword(newLoginPassword);
+    User.updateAuthPassword(user.id, newHash);
 
     res.json({
       message:
@@ -231,11 +232,7 @@ export async function confirmLoginReset(req, res, next) {
   }
 }
 
-/**
- * Irreversible vault wipe when a user permanently loses their Master Password.
- * Zero-knowledge security prevents decrypting existing ciphertext without the key.
- */
-export async function resetVaultAndMasterKey(req, res, next) {
+export function resetVaultAndMasterKey(req, res, next) {
   try {
     const { confirmPhrase } = req.body;
     if (confirmPhrase !== "WIPE MY VAULT") {
@@ -244,15 +241,11 @@ export async function resetVaultAndMasterKey(req, res, next) {
       });
     }
 
-    await VaultItem.deleteMany({ userId: req.user._id });
-    req.user.masterKeyConfigured = false;
-    req.user.kdfSalt = null;
-    req.user.encryptedCanary = null;
-    req.user.canaryIv = null;
-    await req.user.save();
+    VaultItem.deleteAllByUser(req.user.id);
+    const updated = User.clearMasterKey(req.user.id);
 
     res.json({
-      user: sanitizeUser(req.user),
+      user: sanitizeUser(updated),
       message: "Encrypted vault wiped. You can now set up a new Master Password.",
     });
   } catch (err) {
