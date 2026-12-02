@@ -220,13 +220,15 @@ export function SecurityCenterPage({ onNavigate }: { onNavigate: (v: NavView) =>
                   <p className="text-sm font-semibold">{rec.title}</p>
                   <p className="mt-0.5 text-xs text-muted-foreground">{rec.detail}</p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onNavigate(rec.targetView)}
-                  className="fy-focus flex-none rounded-full bg-card px-3 py-1.5 text-xs font-semibold shadow-[var(--fy-shadow)] hover:bg-[var(--fy-soft)]"
-                >
-                  {rec.actionLabel}
-                </button>
+                {rec.targetView !== "security-center" ? (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(rec.targetView)}
+                    className="fy-focus flex-none rounded-full bg-card px-3 py-1.5 text-xs font-semibold shadow-[var(--fy-shadow)] hover:bg-[var(--fy-soft)]"
+                  >
+                    {rec.actionLabel}
+                  </button>
+                ) : null}
               </li>
             ))}
           </ul>

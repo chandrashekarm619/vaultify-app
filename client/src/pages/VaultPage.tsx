@@ -291,32 +291,32 @@ export function VaultPage({
                   </div>
 
                   {/* Actions */}
-                  <div className="mt-4 flex flex-wrap items-center gap-1.5 border-t border-border pt-3">
+                  <div className="mt-4 flex items-center gap-1.5 border-t border-border pt-3">
                     <button
                       type="button"
                       onClick={() =>
                         copyValue(`user-${item.id}`, item.username || item.email, "Username")
                       }
-                      className="fy-focus inline-flex h-8 items-center gap-1.5 rounded-full bg-muted px-3 text-xs font-medium hover:bg-[var(--fy-soft)]"
+                      className="fy-focus inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full bg-muted px-2.5 text-xs font-medium hover:bg-[var(--fy-soft)]"
                     >
                       {copiedKey === `user-${item.id}` ? (
                         <Check className="h-3.5 w-3.5 text-[var(--fy-text)]" />
                       ) : (
                         <Copy className="h-3.5 w-3.5" />
                       )}
-                      Copy User
+                      User
                     </button>
                     <button
                       type="button"
                       onClick={() => copyValue(`pw-${item.id}`, item.password, "Password")}
-                      className="fy-focus inline-flex h-8 items-center gap-1.5 rounded-full bg-[var(--fy-soft)] px-3 text-xs font-semibold text-[var(--fy-text)] hover:brightness-95"
+                      className="fy-focus inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full bg-[var(--fy-soft)] px-2.5 text-xs font-semibold text-[var(--fy-text)] hover:brightness-95"
                     >
                       {copiedKey === `pw-${item.id}` ? (
                         <Check className="h-3.5 w-3.5" />
                       ) : (
                         <Copy className="h-3.5 w-3.5" />
                       )}
-                      Copy Pass
+                      Password
                     </button>
 
                     <div className="ml-auto flex items-center gap-1">

@@ -64,8 +64,8 @@ export function StatCard({
 
       <p className={`flex items-center gap-2 text-[11.5px] sm:text-[13px] ${toneCls}`}>
         {badgeText ? (
-          <span className="inline-flex items-center gap-1 rounded-[5px] px-1.5 text-[10.5px] leading-4 shadow-[inset_0_0_0_1px_currentColor]">
-            <Icon className="h-2.5 w-2.5" strokeWidth={2.5} />
+          <span className="inline-flex flex-none items-center gap-1 whitespace-nowrap rounded-[5px] px-1.5 text-[10.5px] leading-4 shadow-[inset_0_0_0_1px_currentColor]">
+            <Icon className="h-2.5 w-2.5 flex-none" strokeWidth={2.5} />
             {badgeText}
           </span>
         ) : null}
