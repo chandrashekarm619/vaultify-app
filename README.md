@@ -1,5 +1,7 @@
 # Vaultify — Zero-Knowledge Password Manager
 
+**Live URL:** https://vaultify-app.onrender.com
+
 **Tagline:** *Your passwords. One secure vault.*
 
 Vaultify is a full-stack, zero-knowledge password manager built with **React + Vite + TypeScript + Tailwind CSS + shadcn/ui + Motion** on the frontend and **Node.js + Express + Argon2id + built-in SQLite (`node:sqlite`)** on the backend, preserving the calm green visual identity, typography, and motion system of the Fernly dashboard.
