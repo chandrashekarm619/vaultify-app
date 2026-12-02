@@ -1,4 +1,5 @@
-# Vaultify — Cloud-Based Zero-Knowledge Password Manager
+# Vaultify — Cloud-Based Zero-Knowledge Password Manager ##http://localhost:5173/
+
 
 **Tagline:** *Your passwords. One secure vault.*
 
