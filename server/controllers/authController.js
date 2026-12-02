@@ -47,7 +47,7 @@ export async function register(req, res, next) {
     });
 
     const token = signAuthToken(user.id);
-    setAuthCookie(res, token);
+    setAuthCookie(res, token, req);
 
     res.status(201).json({
       user: sanitizeUser(user),
@@ -76,7 +76,7 @@ export async function login(req, res, next) {
     }
 
     const token = signAuthToken(user.id);
-    setAuthCookie(res, token);
+    setAuthCookie(res, token, req);
 
     res.json({
       user: sanitizeUser(user),
@@ -86,8 +86,8 @@ export async function login(req, res, next) {
   }
 }
 
-export function logout(_req, res) {
-  clearAuthCookie(res);
+export function logout(req, res) {
+  clearAuthCookie(res, req);
   res.json({ message: "Logged out successfully." });
 }
 
