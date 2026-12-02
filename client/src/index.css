@@ -1,0 +1,334 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --color-primary: var(--fy-700);
+  --color-primary-foreground: #f2f8f4;
+  --color-destructive: var(--fy-rose);
+}
+
+.fy-root {
+  --fy-a: #1d7347;
+  --fy-950: color-mix(in srgb, var(--fy-a) 46%, #000);
+  --fy-800: color-mix(in srgb, var(--fy-a) 76%, #000);
+  --fy-700: var(--fy-a);
+  --fy-600: color-mix(in oklab, var(--fy-a) 86%, #fff);
+  --fy-400: color-mix(in oklab, var(--fy-a) 60%, #fff);
+  --fy-100: color-mix(in oklab, var(--fy-a) 13%, #fff);
+  --background: #e9ebe9;
+  --muted: #f5f6f5;
+  --card: #fdfdfc;
+  --card-foreground: #131a15;
+  --foreground: #131a15;
+  --muted-foreground: #646d67;
+  --border: #e3e7e4;
+  --ring: var(--fy-600);
+  --fy-faint: #6c756f;
+  --fy-hatch: #8d9a92;
+  --fy-text: var(--fy-800);
+  --fy-mark: var(--fy-700);
+  --fy-strong: var(--fy-950);
+  --fy-line: var(--fy-950);
+  --fy-soft: var(--fy-100);
+  --fy-mark-bg: #cdeedb;
+  --fy-amber: #b06d0a;
+  --fy-amber-bg: #fdf3e2;
+  --fy-rose: #c23b3b;
+  --fy-rose-bg: #fdeceb;
+  --fy-shadow: 0 1px 2px rgb(19 26 21 / 0.04), 0 8px 24px -12px rgb(19 26 21 / 0.1);
+  --fy-pop: 0 0 0 1px var(--border), 0 24px 60px -20px rgb(19 26 21 / 0.35);
+  --fy-deep: color-mix(in srgb, var(--fy-950) 55%, #000);
+  --fy-swirl: color-mix(in srgb, var(--fy-400) 22%, transparent);
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--foreground);
+  background: var(--background);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: light;
+}
+
+.fy-root.fy-dark {
+  --background: #0a0e0b;
+  --muted: #111712;
+  --card: #172019;
+  --card-foreground: #e7eee9;
+  --foreground: #e7eee9;
+  --muted-foreground: #9ba69f;
+  --border: #243029;
+  --fy-faint: #8d9891;
+  --fy-hatch: #5f6d65;
+  --fy-text: var(--fy-400);
+  --fy-mark: var(--fy-400);
+  --fy-strong: color-mix(in oklab, var(--fy-400) 38%, #eef4f0);
+  --fy-line: color-mix(in oklab, var(--fy-400) 60%, transparent);
+  --fy-soft: color-mix(in oklab, var(--fy-a) 24%, #172019);
+  --fy-mark-bg: color-mix(in oklab, var(--fy-a) 45%, transparent);
+  --fy-amber: #f0b45a;
+  --fy-amber-bg: rgb(240 180 90 / 0.12);
+  --fy-rose: #f39191;
+  --fy-rose-bg: rgb(243 145 145 / 0.12);
+  --fy-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 30px -16px rgb(0 0 0 / 0.7);
+  --fy-pop: 0 0 0 1px var(--border), 0 24px 60px -20px rgb(0 0 0 / 0.8);
+  color-scheme: dark;
+}
+
+.fy-root *,
+.fy-root *::before,
+.fy-root *::after {
+  box-sizing: border-box;
+}
+
+.fy-focus:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--card), 0 0 0 5px var(--fy-600);
+}
+
+.fy-focus-in:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--fy-600);
+}
+
+.fy-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--fy-hatch) 55%, transparent) transparent;
+}
+
+.fy-noscroll {
+  scrollbar-width: none;
+}
+
+.fy-noscroll::-webkit-scrollbar {
+  display: none;
+}
+
+.fy-primary {
+  color: #f2f8f4;
+  background: linear-gradient(180deg, var(--fy-700), var(--fy-950));
+}
+
+.fy-primary:hover {
+  background: linear-gradient(180deg, var(--fy-600), var(--fy-800));
+}
+
+.fy-ghost {
+  color: var(--foreground);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1.5px var(--fy-line);
+}
+
+.fy-ghost:hover {
+  background: var(--fy-soft);
+}
+
+.fy-chip {
+  box-shadow: inset 0 0 0 1.5px var(--fy-line);
+}
+
+.fy-chip:hover {
+  background: var(--fy-soft);
+}
+
+.fy-hero {
+  color: #f1f8f3;
+  background: linear-gradient(135deg, var(--fy-800) 0%, var(--fy-950) 100%);
+  box-shadow: 0 14px 30px -16px color-mix(in srgb, var(--fy-950) 70%, transparent);
+}
+
+.fy-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(90% 80% at 100% 100%, color-mix(in srgb, var(--fy-400) 28%, transparent), transparent 60%);
+}
+
+.fy-swirl {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #eef6f1;
+  background: var(--fy-deep);
+}
+
+.fy-swirl::before {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  z-index: -1;
+  background:
+    repeating-radial-gradient(circle at 78% 70%, transparent 0 14px, var(--fy-swirl) 15px 16px),
+    radial-gradient(70% 60% at 85% 85%, var(--fy-700), transparent 70%),
+    radial-gradient(60% 50% at 10% 0%, var(--fy-950), transparent 70%);
+}
+
+.fy-hatch {
+  background: repeating-linear-gradient(-45deg, var(--fy-hatch) 0 2.4px, transparent 2.4px 8px);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--fy-hatch) 35%, transparent);
+}
+
+.fy-sw-hatch {
+  background: repeating-linear-gradient(-45deg, var(--fy-hatch) 0 2px, transparent 2px 5px);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fy-hatch) 40%, transparent);
+}
+
+.fy-stem::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1px;
+  height: 10px;
+  transform: translateX(-50%);
+  background: var(--fy-hatch);
+}
+
+/* Vaultify Dashboard Grid matching Fernly's exact 12-column responsive layout */
+.fy-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas:
+    "s1 s2"
+    "s3 s4"
+    "an an"
+    "re re"
+    "pr pr"
+    "tm tm"
+    "pg pg"
+    "tr tr";
+}
+
+.fy-side {
+  display: contents;
+}
+
+@media (min-width: 768px) {
+  .fy-grid {
+    gap: 16px;
+    grid-template-areas:
+      "s1 s2"
+      "s3 s4"
+      "an an"
+      "re pr"
+      "tm tm"
+      "pg tr";
+  }
+}
+
+@media (min-width: 1280px) {
+  .fy-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-areas:
+      "s1 s1 s1 s2 s2 s2 s3 s3 s3 s4 s4 s4"
+      "an an an an an an re re re sd sd sd"
+      "tm tm tm tm tm pg pg pg pg sd sd sd";
+    flex: 1;
+  }
+
+  .fy-side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    grid-area: sd;
+    min-width: 0;
+  }
+
+  .fy-side > .fy-grow {
+    flex: 1;
+  }
+}
+
+/* Settings responsive two-column grid */
+.fy-set {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+@media (min-width: 768px) {
+  .fy-set {
+    gap: 16px;
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1280px) {
+  .fy-set {
+    grid-template-columns: 260px minmax(0, 1fr);
+    max-width: 1080px;
+  }
+}
+
+/* Category & Status pills */
+.vf-cat-social {
+  color: #a6457a;
+  background: #fbe9f2;
+}
+.vf-cat-banking {
+  color: #2f55c9;
+  background: #e8eefd;
+}
+.vf-cat-work {
+  color: var(--fy-text);
+  background: var(--fy-soft);
+}
+.vf-cat-developer {
+  color: #7a4bc9;
+  background: #f0e9fc;
+}
+.vf-cat-shopping {
+  color: #a5620a;
+  background: #fdf3e2;
+}
+.vf-cat-personal {
+  color: #0f766e;
+  background: #e2f5f3;
+}
+
+.fy-dark .vf-cat-social {
+  color: #f39cc8;
+  background: rgb(243 156 200 / 0.13);
+}
+.fy-dark .vf-cat-banking {
+  color: #9db3ff;
+  background: rgb(157 179 255 / 0.13);
+}
+.fy-dark .vf-cat-developer {
+  color: #c7a9ff;
+  background: rgb(199 169 255 / 0.13);
+}
+.fy-dark .vf-cat-shopping {
+  color: #f0b45a;
+  background: rgb(240 180 90 / 0.13);
+}
+.fy-dark .vf-cat-personal {
+  color: #5eead4;
+  background: rgb(94 234 212 / 0.13);
+}
+
+.fy-root mark {
+  background: var(--fy-mark-bg);
+  color: inherit;
+  border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fy-root *,
+  .fy-root *::before,
+  .fy-root *::after {
+    transition-duration: 0.01ms !important;
+    animation: none !important;
+  }
+}
